@@ -1,0 +1,15 @@
+# backend (Rails)
+/backend/log/*
+/backend/tmp/*
+!/backend/log/.keep
+!/backend/tmp/.keep
+/backend/tmp/pids/*
+!/backend/tmp/pids/.keep
+/backend/config/master.key
+/backend/.env*
+
+# frontend (Vite)
+/frontend/node_modules
+/frontend/dist
+
+.DS_Store

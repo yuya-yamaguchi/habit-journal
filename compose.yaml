@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      # ローカル開発専用の値。本番では使わない
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      # コンテナを作り直してもデータが残るように名前付きボリュームに置く
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # 接続を受け付けられる状態かを確かめる（backend はこれを待って起動する）
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # 前回の異常終了で残った pid を消し、DB の作成・migration を済ませてから起動する
+    command: bash -c "rm -f tmp/pids/server.pid && bin/rails db:prepare && bin/rails server -b 0.0.0.0"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: password
+    ports:
+      - "3000:3000"
+    volumes:
+      # 手元のコードをマウントし、編集をビルドし直さずに反映する
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      # Vite の開発サーバーが /api を中継する先。コンテナ間はサービス名で届く
+      API_PROXY_TARGET: http://backend:3000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # node_modules はイメージ内（Linux 用）のものを使い、手元のフォルダで上書きしない
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+  frontend-node-modules:

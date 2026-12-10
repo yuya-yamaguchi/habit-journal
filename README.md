@@ -60,7 +60,3 @@ docker compose up
 `/api/health` は backend から db に `SELECT 1` を投げ、つながっていれば `{"status":"ok","database":"connected"}` を返す。画面のトップページはこの結果を表示するので、「API: ok／データベース: connected」と出ていれば 3 つがつながっている。
 
 停止は `docker compose down`。
-
-## 開発の進め方
-
-`main` への直接の push は禁止している。`main` からブランチを切り、プルリクエストを作ってレビューしてからマージする。
